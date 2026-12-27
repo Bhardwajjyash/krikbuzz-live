@@ -32,7 +32,7 @@ export function scoreboard(match) {
     : metric('Projected',Math.round(card.runRate * 20)))
   const remaining = 6 - card.current.filter(e => e !== 'Wd' && e !== 'Nb').length
   $('#thisOver').innerHTML = '<span>This over</span>' + card.current.map(chip).join('') + chip('').repeat(remaining)
-  $('#ai-status').textContent = match.ai === 'online' ? 'AI connected' : match.ai === 'connecting' ? 'AI connecting' : 'Local commentary'
+  $('#ai-status').textContent = match.ai === 'online' ? 'Groq connected' : match.ai === 'on-device' ? 'FLAN-T5 connected' : match.ai === 'connecting' ? 'AI connecting' : 'Local commentary'
   $('#batters').innerHTML = card.ended ? '<p>Innings complete</p>' : [card.striker,card.partner].map((n,i) => {
     const p = card.batting[n]
     return `<div class="mini-row">${p.name}${i ? '' : ' *'}<b>${p.runs} <span>(${p.balls})</span></b></div>`

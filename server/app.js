@@ -195,6 +195,7 @@ export async function createApp(config = process.env, options = {}) {
       closed = true
       clearInterval(interval)
       sockets.close()
+      await ai.close()
       if (server.listening) {
         server.close()
         server.closeAllConnections()
