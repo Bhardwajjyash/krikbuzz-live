@@ -31,6 +31,7 @@ export async function createApp(config = process.env, options = {}) {
   app.use('/api', (req,res,next) => { res.set('Cache-Control', 'no-store'); next() })
   app.use(express.json({ limit: '8kb' }))
   app.get('/api/health', (req,res) => res.json({status: 'ok'}))
+  app.get('/api/time', (req,res) => res.json({now: Date.now()}))
   app.use('/api/auth/signup', (req,res,next) => {
     if (abusive(clean(req.body?.name))) fail(422, 'Please choose another display name.')
     next()
