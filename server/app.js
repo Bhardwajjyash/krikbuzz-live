@@ -185,7 +185,7 @@ export async function createApp(config = process.env, options = {}) {
     res.status(err.status || 500).json({error: err.type ? 'Invalid request body.' : err.expose ? err.message : 'Server error.'})
   })
   return {
-    server, tick, store, snapshot,
+    server, tick, store, snapshot, ready: sockets.ready,
     async listen(port = 0, host = '127.0.0.1') {
       server.listen(port,host)
       await once(server,'listening')

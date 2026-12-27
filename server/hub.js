@@ -33,19 +33,28 @@ export function hub(server, { head, page, redisUrl, edge = false }) {
     if (ws.bufferedAmount > 2 ** 20) return ws.terminate()
     ws.send(body)
   }
+  let signalReady
+  const ready = redis ? new Promise(resolve => { signalReady = resolve }) : Promise.resolve()
+  let subscribed = false
   if (redis) {
     redis.on('error', () => console.warn('Redis connection unavailable'))
     if (edge) {
-      redis.on('ready', () => redis.subscribe(channel).catch(() => redis.disconnect(true)))
+      redis.on('ready', () => redis.subscribe(channel).then(() => {
+        subscribed = true
+        signalReady()
+      }).catch(() => redis.disconnect(true)))
       redis.on('message', (_, value) => broadcast(JSON.parse(value)))
-      redis.on('close', () => { for (const ws of sockets.clients) ws.terminate() })
-    }
+      redis.on('close', () => {
+        subscribed = false
+        for (const ws of sockets.clients) ws.terminate()
+      })
+    } else redis.on('ready', signalReady)
   }
 
   server.on('upgrade', (req, socket, buffer) => {
     const url = new URL(req.url, 'http://localhost')
     const since = parseCursor(url.searchParams.get('since'), null)
-    if (url.pathname !== '/ws' || url.searchParams.get('matchId') !== 'demo' || since === -1 || (edge && redis.status !== 'ready')) {
+    if (url.pathname !== '/ws' || url.searchParams.get('matchId') !== 'demo' || since === -1 || (edge && !subscribed)) {
       return socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
     }
     sockets.handleUpgrade(req, socket, buffer, ws => {
@@ -93,5 +102,5 @@ export function hub(server, { head, page, redisUrl, edge = false }) {
     sockets.close()
     redis?.disconnect()
   }
-  return { broadcast, close, count: () => sockets.clients.size }
+  return { broadcast, close, ready, count: () => sockets.clients.size }
 }

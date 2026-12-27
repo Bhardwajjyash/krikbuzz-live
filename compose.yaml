@@ -1,0 +1,27 @@
+services:
+  primary:
+    build: .
+    environment:
+      DB_PATH: /data/match.sqlite
+      REDIS_URL: redis://redis:6379
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      - scorebook:/data
+    ports:
+      - "3000:3000"
+    depends_on:
+      - redis
+  edge:
+    build: .
+    environment:
+      PRIMARY_URL: http://primary:3000
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "3001:3000"
+    depends_on:
+      - primary
+      - redis
+  redis:
+    image: redis:7-alpine
+volumes:
+  scorebook:
