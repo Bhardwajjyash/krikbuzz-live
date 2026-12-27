@@ -11,7 +11,9 @@ export function parseCursor(value, fallback = 0) {
 
 export function hub(server, { head, page, redisUrl, edge = false }) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false })
-  const redis = redisUrl ? new Redis(redisUrl, { enableOfflineQueue: false, maxRetriesPerRequest: 1 }) : null
+  const redis = redisUrl
+    ? new Redis(redisUrl, { enableOfflineQueue: false, maxRetriesPerRequest: 1 })
+    : null
   function broadcast(message) {
     const body = JSON.stringify(message)
     for (const ws of sockets.clients) {
@@ -34,15 +36,24 @@ export function hub(server, { head, page, redisUrl, edge = false }) {
     ws.send(body)
   }
   let signalReady
-  const ready = redis ? new Promise(resolve => { signalReady = resolve }) : Promise.resolve()
+  const ready = redis
+    ? new Promise((resolve) => {
+        signalReady = resolve
+      })
+    : Promise.resolve()
   let subscribed = false
   if (redis) {
     redis.on('error', () => console.warn('Redis connection unavailable'))
     if (edge) {
-      redis.on('ready', () => redis.subscribe(channel).then(() => {
-        subscribed = true
-        signalReady()
-      }).catch(() => redis.disconnect(true)))
+      redis.on('ready', () =>
+        redis
+          .subscribe(channel)
+          .then(() => {
+            subscribed = true
+            signalReady()
+          })
+          .catch(() => redis.disconnect(true)),
+      )
       redis.on('message', (_, value) => broadcast(JSON.parse(value)))
       redis.on('close', () => {
         subscribed = false
@@ -52,17 +63,25 @@ export function hub(server, { head, page, redisUrl, edge = false }) {
   }
 
   server.on('upgrade', (req, socket, buffer) => {
+    if (!URL.canParse(req.url, 'http://localhost')) return socket.destroy()
     const url = new URL(req.url, 'http://localhost')
     const since = parseCursor(url.searchParams.get('since'), null)
-    if (url.pathname !== '/ws' || url.searchParams.get('matchId') !== 'demo' || since === -1 || (edge && !subscribed)) {
+    if (
+      url.pathname !== '/ws' ||
+      url.searchParams.get('matchId') !== 'demo' ||
+      since === -1 ||
+      (edge && !subscribed)
+    ) {
       return socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
     }
-    sockets.handleUpgrade(req, socket, buffer, ws => {
+    sockets.handleUpgrade(req, socket, buffer, (ws) => {
       ws.pending = []
       ws.view = url.searchParams.has('view')
       ws.alive = true
       ws.on('error', () => ws.terminate())
-      ws.on('pong', () => { ws.alive = true })
+      ws.on('pong', () => {
+        ws.alive = true
+      })
       replay(ws, since).catch(() => ws.terminate())
     })
   })
@@ -79,7 +98,7 @@ export function hub(server, { head, page, redisUrl, edge = false }) {
       const rows = await page(ws.cursor, cutoff)
       if (!rows.length) throw Error('Missing replay page')
       for (const ball of rows) send(ws, ball, JSON.stringify(ball))
-      await new Promise(resolve => setImmediate(resolve))
+      await new Promise((resolve) => setImmediate(resolve))
     }
     if (ws.readyState !== WebSocket.OPEN) return
     const queue = ws.pending

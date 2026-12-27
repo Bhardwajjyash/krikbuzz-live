@@ -11,6 +11,7 @@
     "dev": "node --env-file-if-exists=.env --watch server/index.js",
     "test": "node --test --test-concurrency=1",
     "model": "node scripts/model.js",
+    "practice": "node scripts/practice.js",
     "check:live": "node scripts/fanout.js"
   },
   "dependencies": {

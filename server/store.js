@@ -66,25 +66,37 @@ export function scorebook(path) {
   function append(state, ball, commentary) {
     write(() => {
       query(`INSERT INTO balls VALUES ($seq,$game,$innings,$over,$number,$batterId,$event,$total,$wickets,
-             $legalBalls,$overRuns,$ended,$timestamp,$lineId,0)`).run({ ...ball, lineId: lineId(commentary) })
+             $legalBalls,$overRuns,$ended,$timestamp,$lineId,0)`).run({
+        ...ball,
+        lineId: lineId(commentary),
+      })
       save('state', state)
       if (expand(ball).overEnded) {
         const key = [ball.game, ball.innings, ball.over]
-        for (const row of query('SELECT userId,bucket FROM picks WHERE game=? AND innings=? AND over=?').all(...key)) {
-          query('UPDATE picks SET points=? WHERE game=? AND innings=? AND over=? AND userId=?')
-            .run(points(row.bucket, ball.overRuns), ...key, row.userId)
+        for (const row of query(
+          'SELECT userId,bucket FROM picks WHERE game=? AND innings=? AND over=?',
+        ).all(...key)) {
+          query('UPDATE picks SET points=? WHERE game=? AND innings=? AND over=? AND userId=?').run(
+            points(row.bucket, ball.overRuns),
+            ...key,
+            row.userId,
+          )
         }
       }
       if (ball.ended) {
-        query(`DELETE FROM picks WHERE game=? AND innings=? AND over>? AND points IS NULL`)
-          .run(ball.game, ball.innings, ball.over)
+        query(`DELETE FROM picks WHERE game=? AND innings=? AND over>? AND points IS NULL`).run(
+          ball.game,
+          ball.innings,
+          ball.over,
+        )
       }
     })
   }
   function balls(after, through, limit = 256) {
     return query(`SELECT b.*,l.line AS commentary FROM balls b JOIN lines l ON l.id=b.lineId
-      WHERE b.seq>? AND b.seq<=? ORDER BY seq LIMIT ?`).all(after, through, limit).map(({lineId, generated, ...row}) =>
-      expand({ ...row, source: generated ? 'ai' : 'local' }))
+      WHERE b.seq>? AND b.seq<=? ORDER BY seq LIMIT ?`)
+      .all(after, through, limit)
+      .map(({ lineId, generated, ...row }) => expand({ ...row, source: generated ? 'ai' : 'local' }))
   }
   function updateLine(seq, commentary) {
     query('UPDATE balls SET lineId=?,generated=1 WHERE seq=?').run(lineId(commentary), seq)
@@ -93,13 +105,27 @@ export function scorebook(path) {
     return query(`SELECT u.id AS userId,u.name,COALESCE(sum(p.points),0) AS points,
         count(p.points) AS played, sum(CASE WHEN p.points=10 THEN 1 ELSE 0 END) AS correct
         FROM picks p JOIN users u ON p.userId=u.id GROUP BY u.id
-        ORDER BY points DESC, correct DESC, u.id LIMIT 100`).all().map((row, i) => ({ rank: i + 1, ...row }))
+        ORDER BY points DESC, correct DESC, u.id LIMIT 100`)
+      .all()
+      .map((row, i) => ({ rank: i + 1, ...row }))
   }
   function recent() {
-    return query(`SELECT c.*,u.name FROM chat c JOIN users u ON u.id=c.userId ORDER BY c.id DESC LIMIT 60`).all().reverse()
+    return query(
+      `SELECT c.*,u.name FROM chat c JOIN users u ON u.id=c.userId ORDER BY c.id DESC LIMIT 60`,
+    )
+      .all()
+      .reverse()
   }
   return {
-    query, read, save, append, balls, updateLine, leaderboard, recent,
-    load: () => read('state') ?? opening(), close: () => db.close()
+    query,
+    read,
+    save,
+    append,
+    balls,
+    updateLine,
+    leaderboard,
+    recent,
+    load: () => read('state') ?? opening(),
+    close: () => db.close(),
   }
 }
