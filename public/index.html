@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101c3d">
+  <meta name="description" content="India vs Australia, ball by ball. A live simulated T20 with over predictions, a fan leaderboard and match questions.">
+  <title>Krikbuzz Live · India vs Australia</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/stadium.webp">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/client.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to match</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="#live" aria-label="Krikbuzz Live home"><img src="/mark.svg" alt="">Krikbuzz<span>LIVE</span></a>
+    <nav aria-label="Match pages">
+      <a href="#live" aria-current="page"><i data-icon="Radio"></i>Match centre</a>
+      <a href="#scorecard"><i data-icon="Table2"></i>Scorecard</a>
+      <a href="#leaderboard"><i data-icon="Trophy"></i>Leaderboard</a>
+    </nav>
+    <div class="account">
+      <button id="alerts" class="icon-button" aria-label="Wicket alerts" title="Wicket alerts"><i data-icon="Bell"></i></button>
+      <button id="account" class="primary"><i data-icon="UserRound"></i><span>Sign in</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div id="status" role="status" hidden></div>
+  <section class="hero" aria-label="Live match scoreboard">
+    <div class="hero-top">
+      <div class="match-meta"><strong id="live"><span></span>LIVE</strong><b>T20</b><span class="bullet">•</span><span id="innings">Demo match</span><span class="venue"><i data-icon="MapPin"></i>Wankhede Stadium, Mumbai</span></div>
+      <div class="watching"><i data-icon="Radio"></i><span id="watching">Connecting</span></div>
+    </div>
+    <h1 class="sr">India versus Australia</h1>
+    <div id="teams" aria-live="polite" aria-atomic="true">
+      <div class="team"><img src="/in.svg" alt=""><b>IND</b><strong>–</strong></div>
+      <div class="team second"><img src="/au.svg" alt=""><b>AUS</b><span>Loading score…</span></div>
+    </div>
+    <div id="equation"></div>
+    <div class="score-strip">
+      <div class="metrics" id="metrics"></div>
+      <div id="thisOver"></div>
+    </div>
+  </section>
+  <div class="grid">
+    <div class="content">
+      <section class="panel" id="centre">
+        <div class="tabs">
+          <button data-view="feed" aria-pressed="true"><i data-icon="Activity"></i>Ball by ball</button>
+          <button data-view="chat" aria-pressed="false"><i data-icon="MessagesSquare"></i>Fan chat<span id="unread" hidden></span></button>
+          <button class="small-screen" data-view="predict" aria-pressed="false">Predict</button>
+          <button class="small-screen" data-view="ask" aria-pressed="false">Ask AI</button>
+          <label class="filter"><span class="sr">Filter commentary</span>
+            <select id="filter"><option value="all">All balls</option><option value="high">Highlights</option><option value="bound">Boundaries</option><option value="wicket">Wickets</option></select>
+            <i data-icon="ChevronDown"></i>
+          </label>
+        </div>
+        <div id="feed">
+          <div id="deliveries"><div class="empty">Loading deliveries…</div></div>
+          <button id="older" class="secondary" hidden>Load earlier balls</button>
+        </div>
+        <div id="chat" hidden>
+          <div class="chat-log" id="messages" role="log"></div>
+          <form id="post">
+            <div class="entry">
+              <input id="text" type="text" placeholder="Join the conversation…" autocomplete="off" maxlength="280" aria-label="Fan message" required>
+              <button class="primary icon-button" aria-label="Send message"><i data-icon="Send"></i></button>
+            </div>
+            <small id="moderation" role="status">Keep it friendly. Chat is moderated.</small>
+          </form>
+        </div>
+      </section>
+      <section class="panel" id="scorecard" hidden>
+        <div class="title"><i data-icon="Table2"></i><h2>Scorecard</h2></div>
+        <div id="tables"></div>
+      </section>
+      <section class="panel" id="leaderboard" hidden>
+        <div class="title"><i data-icon="Trophy"></i><h2>Leaderboard</h2></div>
+        <div class="description">All demo matches · 10 points for a correct pick, 3 for a neighbouring bucket.</div>
+        <div id="ranking"></div>
+        <div id="history"></div>
+      </section>
+    </div>
+    <aside>
+      <section class="panel widget" id="predict">
+        <div class="widget-title"><i data-icon="Target"></i><h2>Predict the over</h2><button class="points" id="rules"><i data-icon="Trophy"></i>+10 pts</button></div>
+        <p id="pick-question">How many runs in the next over?</p>
+        <div id="buckets" role="group" aria-label="Predicted runs">
+          <button aria-pressed="false" data-bucket="0-5">0–5</button>
+          <button aria-pressed="false" data-bucket="6-10">6–10</button>
+          <button aria-pressed="false" data-bucket="11+">11+</button>
+        </div>
+        <button class="primary" id="lock"><i data-icon="LockKeyhole"></i><span>Lock prediction</span></button>
+        <div id="pick-result" role="status"></div>
+      </section>
+      <section class="panel widget" id="ask">
+        <div class="widget-title"><i data-icon="Bot"></i><h2>Ask the match</h2><span class="ai">AI</span></div>
+        <div id="answer" aria-live="polite"></div>
+        <form id="question-form">
+          <div class="entry">
+            <input id="question" aria-label="Match question" maxlength="240" placeholder="Ask about this match…" required>
+            <button class="icon-button" type="button" id="voice" aria-label="Ask by voice" title="Ask by voice"><i data-icon="Mic"></i></button>
+            <button class="icon-button" id="ask-submit" aria-label="Ask question"><i data-icon="Send"></i></button>
+          </div>
+        </form>
+        <div id="prompts"><button>Top scorer?</button><button>Run rate?</button><button>How many sixes?</button></div>
+      </section>
+      <section class="panel widget" id="crease">
+        <div class="widget-title"><i data-icon="ChartNoAxesColumn"></i><h2>At the crease</h2></div>
+        <div id="batters"></div>
+        <a href="#scorecard">Full scorecard</a>
+      </section>
+    </aside>
+  </div>
+  <footer>Krikbuzz Live <span>·</span> Simulated T20 <span>·</span> <span id="ai-status">Connecting</span></footer>
+</main>
+
+<dialog id="modal" aria-labelledby="modal-title">
+  <div class="widget-title"><h2 id="modal-title">Sign in</h2><button id="close" class="icon-button" aria-label="Close dialog"><i data-icon="X"></i></button></div>
+  <div id="modal-content"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
