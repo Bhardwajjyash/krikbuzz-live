@@ -1,0 +1,25 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --test --test-concurrency=1",
+    "check:live": "node scripts/fanout.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "express": "5.3.0",
+    "flag-icons": "7.10.0",
+    "helmet": "8.3.1",
+    "ioredis": "5.11.1",
+    "lucide": "1.96.0",
+    "web-push": "3.6.7",
+    "ws": "8.23.4"
+  }
+}
